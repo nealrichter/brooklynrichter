@@ -58,7 +58,7 @@ README.md
 | `post_text` | Body of the post (supports markdown bold/italic/links) |
 | `link_text` | Label for the optional link button |
 | `post_link` | URL for the link button (Instagram URLs auto-embed) |
-| `asset_link` | Attached asset, chosen by suffix: `.png/.jpg/.jpeg/.gif/.webp` shows an image (bare filename looks in `images/`), `.mp4/.mov/.m4v/.webm` shows a video player (bare filename looks in `videos/`), a YouTube URL or other URL shows a video link button |
+| `asset_link` | Attached asset, chosen by suffix: `.png/.jpg/.jpeg/.gif/.webp` shows an image (bare filename looks in `images/`), `.mp4/.mov/.m4v/.webm` shows a video player (bare filename looks in `videos/`), a YouTube or Hudl URL shows a video button, any other http(s) URL shows a generic link, and an unrecognized value renders nothing (warning in the browser console) |
 
 ### Google Sheet Columns (Videos - public_videos)
 
