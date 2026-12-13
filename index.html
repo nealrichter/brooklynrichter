@@ -328,6 +328,9 @@
             if (isIG) {
               const embedUrl = url.split('?')[0] + 'embed/';
               embedHtml = `<div class="ig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg> Instagram</div><iframe src="${embedUrl}" loading="lazy" scrolling="no" style="border:none;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden" allowfullscreen></iframe>`;
+            } else if (!/cloudflarestream\.com/i.test(url)) {
+              // YouTube / Hudl / image / video file: render by type, not as a Cloudflare embed
+              embedHtml = renderAsset(url, r.post_text);
             } else {
               const iframeSrc = url.replace('/watch', '/iframe');
               const poster = iframeSrc.replace('/iframe', '/thumbnails/thumbnail.jpg?time=&height=600');
