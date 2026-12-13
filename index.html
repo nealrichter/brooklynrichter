@@ -423,13 +423,44 @@
     }
     const TUMBLR_URL = `https://api.rss2json.com/v1/api.json?rss_url=https://brooklynrbasketball.tumblr.com/rss`;
 
-    // video_link may be a relative image file (e.g. GameStats_Dec_1.png or images/GameStats_Dec_1.png)
-    function isImageRef(v) {
-      return !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(v) && /\.(png|jpe?g|gif|webp)$/i.test(v.trim());
+    // asset_link (Sheet1 column F) is chosen by file suffix / URL:
+    //   *.png *.jpg *.jpeg *.gif *.webp  -> inline image
+    //   *.mp4 *.mov *.m4v *.webm         -> inline video player
+    //   YouTube URL                      -> YouTube button
+    //   any other URL                    -> Hudl button
+    // A bare filename (no folder, no http) is looked up in images/ or videos/;
+    // a relative path with a folder ("images/x.png") or a full URL is used as written.
+    const IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
+    const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
+    function escAttr(v) {
+      return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
-    function imageSrc(v) {
-      v = v.trim().replace(/^\.?\//, '');
-      return encodeURI(v.includes('/') ? v : 'images/' + v);
+    function assetType(v) {
+      const path = v.trim().split(/[?#]/)[0];
+      if (IMAGE_EXT.test(path)) return 'image';
+      if (VIDEO_EXT.test(path)) return 'video-file';
+      if (/youtube\.com|youtu\.be/i.test(v)) return 'youtube';
+      return 'video-link';
+    }
+    function assetSrc(v, folder) {
+      v = v.trim();
+      if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(v)) return v;   // full URL
+      v = v.replace(/^\.?\//, '');
+      return encodeURI(v.includes('/') ? v : folder + '/' + v);
+    }
+    function renderAsset(v, title) {
+      v = (v || '').trim();
+      if (!v) return '';
+      switch (assetType(v)) {
+        case 'image':
+          return `<img class="post-image" src="${escAttr(assetSrc(v, 'images'))}" alt="${escAttr(title || 'Game stats')}" loading="lazy">`;
+        case 'video-file':
+          return `<video class="post-image" src="${escAttr(assetSrc(v, 'videos'))}" controls playsinline preload="metadata"></video>`;
+        case 'youtube':
+          return `<a class="post-link video-link" href="${escAttr(v)}">▶ YouTube Game Video</a>`;
+        default:
+          return `<a class="post-link video-link" href="${escAttr(v)}">▶ Hudl Game Video</a>`;
+      }
     }
 
     function renderPosts(posts) {
@@ -447,7 +478,7 @@
             ${p.post_title ? `<div class="post-title">${p.post_title}</div>` : ''}
             <div class="post-text">${mdToHtml(p.post_text)}</div>
             ${p.post_link && p.post_link.includes('instagram.com') ? `<div class="ig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg> Instagram</div><iframe src="${p.post_link.split('?')[0]}embed/" loading="lazy" scrolling="no" style="border:none;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden" allowfullscreen></iframe>` : p.post_link ? `<a class="post-link" href="${p.post_link}">${p.link_text || p.post_link}</a>` : ''}
-            ${p.video_link ? (isImageRef(p.video_link) ? `<img class="post-image" src="${imageSrc(p.video_link)}" alt="Game stats" loading="lazy">` : `<a class="post-link video-link" href="${p.video_link}">${p.video_link.includes('youtube') || p.video_link.includes('youtu.be') ? '▶ YouTube Game Video' : '▶ Hudl Game Video'}</a>`) : ''}
+            ${renderAsset(p.asset_link || p.video_link, p.post_title)}
           </div>
         </article>`;
       }).join('');
