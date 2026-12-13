@@ -416,6 +416,8 @@
 
     function mdToHtml(text) {
       return text
+        .replace(/\s*\\n\s*/g, '<br>')                                   // typed "\n" -> line break
+        .replace(/([^\s>])\s+([_*]*Brooklyn Stats:)/g, '$1<br>$2')          // stats note always on its own line
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<strong>$1</strong>')
         .replace(/_(.+?)_/g, '<em>$1</em>')
